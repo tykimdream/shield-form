@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { FieldPalette } from "@/components/form-builder/field-palette";
 import { FormCanvas } from "@/components/form-builder/form-canvas";
+import { ShareDialog } from "@/components/form-builder/share-dialog";
 import type { FormField, FieldType } from "@/lib/types";
 
 export default function FormBuilderPage() {
@@ -24,6 +25,7 @@ export default function FormBuilderPage() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     async function loadForm() {
@@ -106,10 +108,7 @@ export default function FormBuilderPage() {
     }
   }
 
-  function copyShareLink() {
-    const url = `${window.location.origin}/f/${formId}`;
-    navigator.clipboard.writeText(url);
-  }
+  // Share dialog is used instead
 
   if (loading) {
     return (
@@ -157,9 +156,9 @@ export default function FormBuilderPage() {
                     Preview
                   </Button>
                 </Link>
-                <Button variant="outline" size="sm" onClick={copyShareLink}>
+                <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
                   <Share2 className="h-4 w-4 mr-1" />
-                  Copy Link
+                  Share
                 </Button>
               </>
             )}
@@ -212,6 +211,12 @@ export default function FormBuilderPage() {
           </div>
         </div>
       </div>
+
+      <ShareDialog
+        formId={formId}
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+      />
     </div>
   );
 }

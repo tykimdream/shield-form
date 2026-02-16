@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useT } from "@/lib/i18n/context";
 import type { FormField } from "@/lib/types";
 
 interface FieldEditorProps {
@@ -28,15 +29,17 @@ export function FieldEditor({
   isFirst,
   isLast,
 }: FieldEditorProps) {
+  const { t } = useT();
+
   const fieldTypeLabels: Record<string, string> = {
-    text: "Text",
-    email: "Email",
-    textarea: "Long Text",
-    number: "Number",
-    select: "Dropdown",
-    checkbox: "Checkbox",
-    date: "Date",
-    file: "File Upload",
+    text: t("fields.text"),
+    email: t("fields.email"),
+    textarea: t("fields.longText"),
+    number: t("fields.number"),
+    select: t("fields.dropdown"),
+    checkbox: t("fields.checkbox"),
+    date: t("fields.date"),
+    file: t("fields.fileUpload"),
   };
 
   return (
@@ -71,7 +74,7 @@ export function FieldEditor({
                 onUpdate(field.id, { required: checked })
               }
             />
-            <span className="text-xs text-slate-500">Required</span>
+            <span className="text-xs text-slate-500">{t("fields.required")}</span>
           </div>
           <Button
             variant="ghost"
@@ -86,22 +89,22 @@ export function FieldEditor({
 
       <div className="space-y-3">
         <div>
-          <Label className="text-xs text-slate-500">Label</Label>
+          <Label className="text-xs text-slate-500">{t("fields.label")}</Label>
           <Input
             value={field.label}
             onChange={(e) => onUpdate(field.id, { label: e.target.value })}
-            placeholder="Field label"
+            placeholder={t("fields.fieldLabel")}
             className="mt-1"
           />
         </div>
 
         {field.type !== "checkbox" && (
           <div>
-            <Label className="text-xs text-slate-500">Placeholder</Label>
+            <Label className="text-xs text-slate-500">{t("fields.placeholder")}</Label>
             <Input
               value={field.placeholder || ""}
               onChange={(e) => onUpdate(field.id, { placeholder: e.target.value })}
-              placeholder="Placeholder text"
+              placeholder={t("fields.placeholderText")}
               className="mt-1"
             />
           </div>
@@ -109,7 +112,7 @@ export function FieldEditor({
 
         {field.type === "select" && (
           <div>
-            <Label className="text-xs text-slate-500">Options</Label>
+            <Label className="text-xs text-slate-500">{t("fields.options")}</Label>
             <div className="mt-1 space-y-2">
               {(field.options || []).map((option, optIndex) => (
                 <div key={optIndex} className="flex items-center gap-2">
@@ -154,7 +157,7 @@ export function FieldEditor({
                 }}
               >
                 <Plus className="h-3 w-3 mr-1" />
-                Add option
+                {t("fields.addOption")}
               </Button>
             </div>
           </div>

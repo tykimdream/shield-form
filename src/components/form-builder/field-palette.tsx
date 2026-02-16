@@ -11,28 +11,31 @@ import {
   Paperclip,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/context";
 import type { FieldType } from "@/lib/types";
-
-const FIELD_TYPES: { type: FieldType; label: string; icon: React.ReactNode }[] = [
-  { type: "text", label: "Text", icon: <Type className="h-4 w-4" /> },
-  { type: "email", label: "Email", icon: <Mail className="h-4 w-4" /> },
-  { type: "textarea", label: "Long Text", icon: <AlignLeft className="h-4 w-4" /> },
-  { type: "number", label: "Number", icon: <Hash className="h-4 w-4" /> },
-  { type: "select", label: "Dropdown", icon: <List className="h-4 w-4" /> },
-  { type: "checkbox", label: "Checkbox", icon: <CheckSquare className="h-4 w-4" /> },
-  { type: "date", label: "Date", icon: <Calendar className="h-4 w-4" /> },
-  { type: "file", label: "File Upload", icon: <Paperclip className="h-4 w-4" /> },
-];
 
 interface FieldPaletteProps {
   onAddField: (type: FieldType) => void;
 }
 
 export function FieldPalette({ onAddField }: FieldPaletteProps) {
+  const { t } = useT();
+
+  const FIELD_TYPES: { type: FieldType; label: string; icon: React.ReactNode }[] = [
+    { type: "text", label: t("fields.text"), icon: <Type className="h-4 w-4" /> },
+    { type: "email", label: t("fields.email"), icon: <Mail className="h-4 w-4" /> },
+    { type: "textarea", label: t("fields.longText"), icon: <AlignLeft className="h-4 w-4" /> },
+    { type: "number", label: t("fields.number"), icon: <Hash className="h-4 w-4" /> },
+    { type: "select", label: t("fields.dropdown"), icon: <List className="h-4 w-4" /> },
+    { type: "checkbox", label: t("fields.checkbox"), icon: <CheckSquare className="h-4 w-4" /> },
+    { type: "date", label: t("fields.date"), icon: <Calendar className="h-4 w-4" /> },
+    { type: "file", label: t("fields.fileUpload"), icon: <Paperclip className="h-4 w-4" /> },
+  ];
+
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wider">
-        Add Field
+        {t("fields.addField")}
       </h3>
       <div className="grid grid-cols-2 gap-2">
         {FIELD_TYPES.map(({ type, label, icon }) => (

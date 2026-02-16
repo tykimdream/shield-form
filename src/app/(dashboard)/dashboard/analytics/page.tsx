@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/context";
 
 interface AnalyticsData {
   totalForms: number;
@@ -35,6 +36,7 @@ interface AnalyticsData {
 }
 
 export default function AnalyticsPage() {
+  const { t, locale } = useT();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -65,33 +67,34 @@ export default function AnalyticsPage() {
   if (!data) {
     return (
       <div className="text-center py-20">
-        <p className="text-slate-500">Failed to load analytics</p>
+        <p className="text-slate-500">{t("analyticsPage.failedLoad")}</p>
       </div>
     );
   }
 
+  const dateLocale = locale === "ko" ? "ko" : locale === "zh" ? "zh" : "en";
   const trendData = data.responseTrend.map((item) => ({
     ...item,
-    date: new Date(item.date).toLocaleDateString("en", { month: "short", day: "numeric" }),
+    date: new Date(item.date).toLocaleDateString(dateLocale, { month: "short", day: "numeric" }),
   }));
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Analytics</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{t("analyticsPage.title")}</h1>
         <p className="text-slate-500 mt-1">
-          Overview of all your forms and encrypted responses
+          {t("analyticsPage.desc")}
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-slate-200/80">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500">Total Forms</p>
+                <p className="text-sm font-medium text-slate-500">{t("analyticsPage.totalForms")}</p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">{data.totalForms}</p>
               </div>
               <div className="rounded-xl bg-blue-50 p-3">
@@ -99,7 +102,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <p className="mt-3 text-xs text-slate-400">
-              {data.publishedForms} published
+              {data.publishedForms} {t("analyticsPage.publishedCount")}
             </p>
           </CardContent>
         </Card>
@@ -108,7 +111,7 @@ export default function AnalyticsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500">Total Responses</p>
+                <p className="text-sm font-medium text-slate-500">{t("analyticsPage.totalResponses")}</p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">{data.totalResponses}</p>
               </div>
               <div className="rounded-xl bg-emerald-50 p-3">
@@ -116,7 +119,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <p className="mt-3 text-xs text-slate-400">
-              All E2E encrypted
+              {t("analyticsPage.allEncrypted")}
             </p>
           </CardContent>
         </Card>
@@ -125,7 +128,7 @@ export default function AnalyticsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500">Last 7 Days</p>
+                <p className="text-sm font-medium text-slate-500">{t("analyticsPage.last7Days")}</p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">{data.recentCount}</p>
               </div>
               <div className="rounded-xl bg-violet-50 p-3">
@@ -141,7 +144,7 @@ export default function AnalyticsPage() {
               <span className={`text-xs font-medium ${data.growthRate >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                 {data.growthRate >= 0 ? "+" : ""}{data.growthRate}%
               </span>
-              <span className="text-xs text-slate-400">vs last week</span>
+              <span className="text-xs text-slate-400">{t("analyticsPage.vsLastWeek")}</span>
             </div>
           </CardContent>
         </Card>
@@ -150,7 +153,7 @@ export default function AnalyticsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500">Encryption</p>
+                <p className="text-sm font-medium text-slate-500">{t("analyticsPage.encryptionLabel")}</p>
                 <p className="text-3xl font-bold text-emerald-600 mt-1">100%</p>
               </div>
               <div className="rounded-xl bg-emerald-50 p-3">
@@ -158,7 +161,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <p className="mt-3 text-xs text-slate-400">
-              Zero-knowledge verified
+              {t("analyticsPage.zeroKnowledge")}
             </p>
           </CardContent>
         </Card>
@@ -169,7 +172,7 @@ export default function AnalyticsPage() {
         {/* Response Trend Chart */}
         <Card className="lg:col-span-2 border-slate-200/80">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">Response Trend (30 days)</CardTitle>
+            <CardTitle className="text-base font-semibold">{t("analyticsPage.responseTrend")}</CardTitle>
           </CardHeader>
           <CardContent>
             {trendData.length > 0 ? (
@@ -214,7 +217,7 @@ export default function AnalyticsPage() {
               </ResponsiveContainer>
             ) : (
               <div className="flex items-center justify-center h-[300px] text-slate-400">
-                No response data yet
+                {t("analyticsPage.noData")}
               </div>
             )}
           </CardContent>
@@ -223,7 +226,7 @@ export default function AnalyticsPage() {
         {/* Top Forms */}
         <Card className="border-slate-200/80">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">Top Forms</CardTitle>
+            <CardTitle className="text-base font-semibold">{t("analyticsPage.topForms")}</CardTitle>
           </CardHeader>
           <CardContent>
             {data.topForms.length > 0 ? (
@@ -242,7 +245,7 @@ export default function AnalyticsPage() {
                         {form.title}
                       </p>
                       <p className="text-xs text-slate-400">
-                        {form.responses} responses
+                        {form.responses} {t("dashboard.responses").toLowerCase()}
                       </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-blue-500 transition-colors" />
@@ -252,10 +255,10 @@ export default function AnalyticsPage() {
             ) : (
               <div className="flex flex-col items-center justify-center h-48 text-center">
                 <FileText className="h-8 w-8 text-slate-200 mb-3" />
-                <p className="text-sm text-slate-400">No forms created yet</p>
+                <p className="text-sm text-slate-400">{t("analyticsPage.noFormsYet")}</p>
                 <Link href="/dashboard">
                   <Button variant="link" size="sm" className="mt-2">
-                    Create your first form
+                    {t("analyticsPage.createFirst")}
                   </Button>
                 </Link>
               </div>
@@ -266,16 +269,14 @@ export default function AnalyticsPage() {
 
       {/* Encryption Notice */}
       <Card className="border-emerald-200/80 bg-gradient-to-r from-emerald-50/50 to-transparent">
-        <CardContent className="pt-6 flex items-start gap-4">
+        <CardContent className="pt-6 flex flex-col sm:flex-row items-start gap-4">
           <div className="rounded-xl bg-emerald-100 p-3 shrink-0">
             <Shield className="h-6 w-6 text-emerald-600" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900">All analytics are metadata-only</h3>
+            <h3 className="font-semibold text-slate-900">{t("analyticsPage.metadataTitle")}</h3>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              The statistics shown here are derived from response timestamps and counts only.
-              Response content remains encrypted and is never processed server-side.
-              To view actual response data, visit a form&apos;s Responses page and decrypt in your browser.
+              {t("analyticsPage.metadataDesc")}
             </p>
           </div>
         </CardContent>

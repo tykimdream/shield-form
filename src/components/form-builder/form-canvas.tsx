@@ -1,6 +1,7 @@
 "use client";
 
 import { FieldEditor } from "./field-editor";
+import { useT } from "@/lib/i18n/context";
 import type { FormField } from "@/lib/types";
 
 interface FormCanvasProps {
@@ -16,6 +17,8 @@ export function FormCanvas({
   onDeleteField,
   onMoveField,
 }: FormCanvasProps) {
+  const { t } = useT();
+
   if (fields.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -34,10 +37,9 @@ export function FormCanvas({
             />
           </svg>
         </div>
-        <h3 className="text-lg font-medium text-slate-700">No fields yet</h3>
+        <h3 className="text-lg font-medium text-slate-700">{t("canvas.noFields")}</h3>
         <p className="text-sm text-slate-500 mt-1 max-w-sm">
-          Click a field type from the left panel to add it to your form.
-          All responses will be E2E encrypted.
+          {t("canvas.noFieldsDesc")}
         </p>
       </div>
     );

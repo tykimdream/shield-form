@@ -19,6 +19,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/lib/i18n/context";
 
 interface FormItem {
   id: string;
@@ -31,6 +32,7 @@ interface FormItem {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useT();
   const [forms, setForms] = useState<FormItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -77,7 +79,7 @@ export default function DashboardPage() {
   }
 
   async function deleteForm(formId: string) {
-    if (!confirm("Are you sure you want to delete this form and all its responses?")) {
+    if (!confirm(t("dashboard.deleteConfirm"))) {
       return;
     }
 
@@ -100,25 +102,25 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">My Forms</h1>
+          <h1 className="text-3xl font-bold text-slate-900">{t("dashboard.myForms")}</h1>
           <p className="text-slate-500 mt-1">
-            Create and manage your encrypted forms
+            {t("dashboard.manageDesc")}
           </p>
         </div>
-        <Button onClick={createForm} disabled={creating}>
+        <Button onClick={createForm} disabled={creating} className="self-start sm:self-auto">
           {creating ? (
             <Loader2 className="h-4 w-4 animate-spin mr-2" />
           ) : (
             <Plus className="h-4 w-4 mr-2" />
           )}
-          New Form
+          {t("dashboard.newForm")}
         </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -129,7 +131,7 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold text-slate-900">
                   {forms.length}
                 </p>
-                <p className="text-sm text-slate-500">Total Forms</p>
+                <p className="text-sm text-slate-500">{t("dashboard.totalForms")}</p>
               </div>
             </div>
           </CardContent>
@@ -144,7 +146,7 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold text-slate-900">
                   {forms.reduce((sum, f) => sum + f._count.responses, 0)}
                 </p>
-                <p className="text-sm text-slate-500">Total Responses</p>
+                <p className="text-sm text-slate-500">{t("dashboard.totalResponses")}</p>
               </div>
             </div>
           </CardContent>
@@ -159,7 +161,7 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold text-slate-900">
                   {forms.filter((f) => f.published).length}
                 </p>
-                <p className="text-sm text-slate-500">Published</p>
+                <p className="text-sm text-slate-500">{t("dashboard.published")}</p>
               </div>
             </div>
           </CardContent>
@@ -172,14 +174,14 @@ export default function DashboardPage() {
           <CardContent className="py-16 text-center">
             <FileText className="h-12 w-12 text-slate-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-slate-700">
-              No forms yet
+              {t("dashboard.noForms")}
             </h3>
             <p className="text-sm text-slate-500 mt-1 mb-4">
-              Create your first privacy-first form to get started.
+              {t("dashboard.noFormsDesc")}
             </p>
             <Button onClick={createForm} disabled={creating}>
               <Plus className="h-4 w-4 mr-2" />
-              Create your first form
+              {t("dashboard.createFirst")}
             </Button>
           </CardContent>
         </Card>
@@ -190,24 +192,23 @@ export default function DashboardPage() {
               key={form.id}
               className="hover:shadow-md transition-shadow"
             >
-              <CardContent className="flex items-center justify-between py-5">
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between py-5 gap-4">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="rounded-lg bg-slate-100 p-2.5">
+                  <div className="rounded-lg bg-slate-100 p-2.5 hidden sm:block">
                     <FileText className="h-5 w-5 text-slate-600" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-semibold text-slate-900 truncate">
                       {form.title}
                     </h3>
-                    <div className="flex items-center gap-3 mt-1">
+                    <div className="flex items-center gap-3 mt-1 flex-wrap">
                       <Badge
                         variant={form.published ? "success" : "secondary"}
                       >
-                        {form.published ? "Published" : "Draft"}
+                        {form.published ? t("dashboard.published") : t("dashboard.draft")}
                       </Badge>
                       <span className="text-sm text-slate-500">
-                        {form._count.responses} response
-                        {form._count.responses !== 1 ? "s" : ""}
+                        {form._count.responses} {form._count.responses !== 1 ? t("dashboard.responseMany") : t("dashboard.response")}
                       </span>
                       <span className="text-xs text-slate-400">
                         {new Date(form.createdAt).toLocaleDateString()}
@@ -216,17 +217,17 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 self-end sm:self-auto">
                   <Link href={`/builder/${form.id}`}>
                     <Button variant="ghost" size="sm">
                       <Edit className="h-4 w-4 mr-1" />
-                      Edit
+                      {t("dashboard.edit")}
                     </Button>
                   </Link>
                   <Link href={`/dashboard/forms/${form.id}/responses`}>
                     <Button variant="ghost" size="sm">
                       <BarChart3 className="h-4 w-4 mr-1" />
-                      Responses
+                      <span className="hidden sm:inline">{t("dashboard.responses")}</span>
                     </Button>
                   </Link>
                   {form.published && (

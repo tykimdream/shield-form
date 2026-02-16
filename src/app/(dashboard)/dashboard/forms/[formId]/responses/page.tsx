@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { decryptSingleResponse } from "@/lib/crypto/decrypt-responses";
+import { useT } from "@/lib/i18n/context";
 
 interface EncryptedResponseData {
   id: string;
@@ -27,6 +28,7 @@ interface EncryptedResponseData {
 export default function ResponsesPage() {
   const params = useParams();
   const formId = params.formId as string;
+  const { t } = useT();
 
   const [responses, setResponses] = useState<EncryptedResponseData[]>([]);
   const [privateKeyPem, setPrivateKeyPem] = useState("");
@@ -138,7 +140,7 @@ export default function ResponsesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/dashboard">
             <Button variant="ghost" size="icon">
@@ -146,13 +148,13 @@ export default function ResponsesPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{formTitle}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{formTitle}</h1>
             <p className="text-sm text-slate-500">
-              {responses.length} response{responses.length !== 1 ? "s" : ""}
+              {responses.length} {responses.length !== 1 ? t("dashboard.responseMany") : t("dashboard.response")}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-end sm:self-auto">
           {!allDecrypted ? (
             <Button onClick={decryptAll} disabled={decrypting || responses.length === 0}>
               {decrypting ? (
@@ -160,12 +162,12 @@ export default function ResponsesPage() {
               ) : (
                 <Unlock className="h-4 w-4 mr-2" />
               )}
-              {decrypting ? "Decrypting..." : "Decrypt All"}
+              {decrypting ? t("responsesPage.decrypting") : t("responsesPage.decryptAll")}
             </Button>
           ) : (
             <Button onClick={exportCSV} variant="outline">
               <Download className="h-4 w-4 mr-2" />
-              Export CSV
+              {t("responsesPage.exportCSV")}
             </Button>
           )}
         </div>
@@ -174,9 +176,7 @@ export default function ResponsesPage() {
       <div className="flex items-center gap-2 rounded-lg bg-blue-50 border border-blue-100 px-4 py-3 text-sm text-blue-700">
         <ShieldCheck className="h-5 w-5 shrink-0" />
         <p>
-          Responses are stored encrypted. Click &quot;Decrypt All&quot; to view
-          them. Decryption happens in your browser — the server never sees
-          plaintext data.
+          {t("responsesPage.encryptionNotice")}
         </p>
       </div>
 
@@ -184,9 +184,9 @@ export default function ResponsesPage() {
         <Card>
           <CardContent className="py-12 text-center">
             <Lock className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500">No responses yet</p>
+            <p className="text-slate-500">{t("responsesPage.noResponses")}</p>
             <p className="text-sm text-slate-400 mt-1">
-              Share your form link to start collecting encrypted responses.
+              {t("responsesPage.noResponsesDesc")}
             </p>
           </CardContent>
         </Card>
@@ -195,13 +195,13 @@ export default function ResponsesPage() {
           {responses.map((response, index) => (
             <Card key={response.id}>
               <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <CardTitle className="text-sm font-medium text-slate-500">
-                    Response #{responses.length - index}
+                    {t("responsesPage.responseLabel")} #{responses.length - index}
                   </CardTitle>
                   <div className="flex items-center gap-2">
                     <Badge variant={decryptedData[response.id] ? "success" : "secondary"}>
-                      {decryptedData[response.id] ? "Decrypted" : "Encrypted"}
+                      {decryptedData[response.id] ? t("responsesPage.decrypted") : t("responsesPage.encrypted")}
                     </Badge>
                     <span className="text-xs text-slate-400">
                       {new Date(response.createdAt).toLocaleString()}
@@ -215,8 +215,8 @@ export default function ResponsesPage() {
                     {Object.entries(decryptedData[response.id]).map(
                       ([key, value]) =>
                         key !== "_error" && (
-                          <div key={key} className="flex gap-2">
-                            <span className="text-sm font-medium text-slate-600 min-w-[120px]">
+                          <div key={key} className="flex flex-col sm:flex-row gap-1 sm:gap-2">
+                            <span className="text-sm font-medium text-slate-600 sm:min-w-[120px]">
                               {key}:
                             </span>
                             <span className="text-sm text-slate-900">

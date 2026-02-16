@@ -8,9 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useT } from "@/lib/i18n/context";
+import { LanguageSelector } from "@/components/ui/language-selector";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { t } = useT();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,12 +26,12 @@ export default function SignupPage() {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError(t("auth.passwordsNoMatch"));
       return;
     }
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError(t("auth.passwordMinLength"));
       return;
     }
 
@@ -44,13 +47,13 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Failed to create account");
+        setError(data.error || t("auth.somethingWrong"));
         return;
       }
 
       router.push("/login?registered=true");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("auth.somethingWrong"));
     } finally {
       setLoading(false);
     }
@@ -58,14 +61,17 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
             <Shield className="h-6 w-6 text-blue-600" />
           </div>
-          <CardTitle>Create your account</CardTitle>
+          <CardTitle>{t("auth.createAccount")}</CardTitle>
           <CardDescription>
-            Start building privacy-first forms with VaultForm
+            {t("auth.signUpDesc")}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -76,7 +82,7 @@ export default function SignupPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">{t("auth.name")}</Label>
               <Input
                 id="name"
                 type="text"
@@ -86,7 +92,7 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -97,7 +103,7 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -109,7 +115,7 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Label htmlFor="confirmPassword">{t("auth.confirmPassword")}</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -125,16 +131,16 @@ export default function SignupPage() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <UserPlus className="h-4 w-4 animate-pulse" />
-                  Creating account...
+                  {t("auth.creatingAccount")}
                 </span>
               ) : (
-                "Create account"
+                t("auth.createAccountBtn")
               )}
             </Button>
             <p className="text-sm text-slate-500">
-              Already have an account?{" "}
+              {t("auth.haveAccount")}{" "}
               <Link href="/login" className="text-blue-600 hover:underline font-medium">
-                Sign in
+                {t("auth.signIn")}
               </Link>
             </p>
           </CardFooter>

@@ -16,7 +16,7 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen bg-slate-50">
       <Sidebar />
-      <main className="ml-64 p-8">{children}</main>
+      <main className="lg:ml-64 p-4 pt-16 lg:pt-8 lg:p-8">{children}</main>
     </div>
   );
 }

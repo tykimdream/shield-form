@@ -9,9 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useT } from "@/lib/i18n/context";
+import { LanguageSelector } from "@/components/ui/language-selector";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,13 +33,13 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password");
+        setError(t("auth.invalidCredentials"));
       } else {
         router.push("/dashboard");
         router.refresh();
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("auth.somethingWrong"));
     } finally {
       setLoading(false);
     }
@@ -44,14 +47,17 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
             <Shield className="h-6 w-6 text-blue-600" />
           </div>
-          <CardTitle>Welcome back</CardTitle>
+          <CardTitle>{t("auth.welcomeBack")}</CardTitle>
           <CardDescription>
-            Sign in to your VaultForm account
+            {t("auth.signInDesc")}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -62,7 +68,7 @@ export default function LoginPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -73,7 +79,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -89,16 +95,16 @@ export default function LoginPage() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <Lock className="h-4 w-4 animate-pulse" />
-                  Signing in...
+                  {t("auth.signingIn")}
                 </span>
               ) : (
-                "Sign in"
+                t("auth.signIn")
               )}
             </Button>
             <p className="text-sm text-slate-500">
-              Don&apos;t have an account?{" "}
+              {t("auth.noAccount")}{" "}
               <Link href="/signup" className="text-blue-600 hover:underline font-medium">
-                Create one
+                {t("auth.createOne")}
               </Link>
             </p>
           </CardFooter>

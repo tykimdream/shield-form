@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, Save, Eye, Share2, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Eye, Share2, Loader2, PanelLeftOpen, PanelLeftClose } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,12 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { FieldPalette } from "@/components/form-builder/field-palette";
 import { FormCanvas } from "@/components/form-builder/form-canvas";
 import { ShareDialog } from "@/components/form-builder/share-dialog";
+import { useT } from "@/lib/i18n/context";
 import type { FormField, FieldType } from "@/lib/types";
 
 export default function FormBuilderPage() {
   const router = useRouter();
   const params = useParams();
   const formId = params.formId as string;
+  const { t } = useT();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -26,6 +28,7 @@ export default function FormBuilderPage() {
   const [loading, setLoading] = useState(true);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
     async function loadForm() {
@@ -75,6 +78,7 @@ export default function FormBuilderPage() {
       ...(type === "select" ? { options: [{ label: "", value: "" }] } : {}),
     };
     setFields((prev) => [...prev, newField]);
+    setPaletteOpen(false);
   }
 
   function updateField(id: string, updates: Partial<FormField>) {
@@ -108,8 +112,6 @@ export default function FormBuilderPage() {
     }
   }
 
-  // Share dialog is used instead
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -131,34 +133,43 @@ export default function FormBuilderPage() {
             </Link>
             <div>
               <h1 className="text-lg font-semibold text-slate-900 leading-tight">
-                Form Builder
+                {t("builder.title")}
               </h1>
               {lastSaved && (
                 <p className="text-xs text-slate-400">
-                  Last saved {lastSaved.toLocaleTimeString()}
+                  {t("builder.lastSaved")} {lastSaved.toLocaleTimeString()}
                 </p>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Mobile palette toggle */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="lg:hidden"
+              onClick={() => setPaletteOpen(!paletteOpen)}
+            >
+              {paletteOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+            </Button>
             <Badge variant={published ? "success" : "secondary"}>
-              {published ? "Published" : "Draft"}
+              {published ? t("dashboard.published") : t("dashboard.draft")}
             </Badge>
             <Button variant="outline" size="sm" onClick={togglePublish}>
-              {published ? "Unpublish" : "Publish"}
+              {published ? t("builder.unpublish") : t("builder.publish")}
             </Button>
             {published && (
               <>
-                <Link href={`/f/${formId}`} target="_blank">
+                <Link href={`/f/${formId}`} target="_blank" className="hidden sm:block">
                   <Button variant="outline" size="sm">
                     <Eye className="h-4 w-4 mr-1" />
-                    Preview
+                    <span className="hidden md:inline">{t("builder.preview")}</span>
                   </Button>
                 </Link>
-                <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
+                <Button variant="outline" size="sm" onClick={() => setShareOpen(true)} className="hidden sm:flex">
                   <Share2 className="h-4 w-4 mr-1" />
-                  Share
+                  <span className="hidden md:inline">{t("builder.share")}</span>
                 </Button>
               </>
             )}
@@ -168,35 +179,43 @@ export default function FormBuilderPage() {
               ) : (
                 <Save className="h-4 w-4 mr-1" />
               )}
-              Save
+              <span className="hidden sm:inline">{t("builder.save")}</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="grid grid-cols-12 gap-6">
-          {/* Left Panel - Field Palette */}
-          <div className="col-span-3">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Panel - Field Palette (mobile: overlay, desktop: sidebar) */}
+          {paletteOpen && (
+            <div className="fixed inset-0 z-20 lg:hidden">
+              <div className="absolute inset-0 bg-black/40" onClick={() => setPaletteOpen(false)} />
+              <div className="relative z-30 w-72 h-full bg-white border-r border-slate-200 p-4 overflow-y-auto">
+                <FieldPalette onAddField={addField} />
+              </div>
+            </div>
+          )}
+          <div className="hidden lg:block lg:col-span-3">
             <div className="sticky top-24 bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
               <FieldPalette onAddField={addField} />
             </div>
           </div>
 
           {/* Center - Form Canvas */}
-          <div className="col-span-9">
+          <div className="lg:col-span-9">
             <div className="space-y-4 mb-6">
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Form title"
+                placeholder={t("builder.formTitle")}
                 className="text-xl font-semibold h-12 border-0 border-b rounded-none px-0 focus-visible:ring-0 focus-visible:border-blue-500"
               />
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add a description (optional)"
+                placeholder={t("builder.formDesc")}
                 className="resize-none border-0 px-0 focus-visible:ring-0 text-slate-600"
                 rows={2}
               />

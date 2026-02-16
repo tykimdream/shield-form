@@ -9,11 +9,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { encryptResponse } from "@/lib/crypto/e2e-encrypt";
+import { useT } from "@/lib/i18n/context";
+import { LanguageSelector } from "@/components/ui/language-selector";
 import type { FormField } from "@/lib/types";
 
 export default function PublicFormPage() {
   const params = useParams();
   const formId = params.formId as string;
+  const { t } = useT();
 
   const [form, setForm] = useState<{
     title: string;
@@ -33,12 +36,12 @@ export default function PublicFormPage() {
       try {
         const res = await fetch(`/api/forms/${formId}`);
         if (!res.ok) {
-          setError("Form not found");
+          setError(t("publicForm.formNotFound"));
           return;
         }
         const data = await res.json();
         if (!data.published) {
-          setError("This form is not accepting responses");
+          setError(t("publicForm.notAccepting"));
           return;
         }
         setForm({
@@ -46,13 +49,13 @@ export default function PublicFormPage() {
           fields: JSON.parse(data.fields || "[]"),
         });
       } catch {
-        setError("Failed to load form");
+        setError(t("publicForm.loadFailed"));
       } finally {
         setLoading(false);
       }
     }
     loadForm();
-  }, [formId]);
+  }, [formId, t]);
 
   function updateValue(fieldId: string, value: string | boolean) {
     setValues((prev) => ({ ...prev, [fieldId]: value }));
@@ -62,10 +65,9 @@ export default function PublicFormPage() {
     e.preventDefault();
     if (!form) return;
 
-    // Validate required fields
     for (const field of form.fields) {
       if (field.required && !values[field.id]) {
-        setError(`"${field.label}" is required`);
+        setError(`"${field.label}" ${t("publicForm.isRequired")}`);
         return;
       }
     }
@@ -74,16 +76,13 @@ export default function PublicFormPage() {
     setError("");
 
     try {
-      // Build response data with field labels
       const responseData: Record<string, unknown> = {};
       for (const field of form.fields) {
         responseData[field.label || field.id] = values[field.id] || "";
       }
 
-      // Encrypt the response in the browser
       const encrypted = await encryptResponse(responseData, form.publicKey);
 
-      // Send encrypted data to server
       const res = await fetch(`/api/forms/${formId}/responses`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,12 +91,12 @@ export default function PublicFormPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to submit");
+        throw new Error(data.error || t("publicForm.failedSubmit"));
       }
 
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit response");
+      setError(err instanceof Error ? err.message : t("publicForm.failedSubmit"));
     } finally {
       setSubmitting(false);
     }
@@ -130,11 +129,10 @@ export default function PublicFormPage() {
           <CardContent className="pt-8 pb-8">
             <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto mb-4" />
             <h2 className="text-xl font-semibold text-slate-900 mb-2">
-              Response submitted
+              {t("publicForm.submitted")}
             </h2>
             <p className="text-slate-500">
-              Your response has been encrypted and securely submitted.
-              Only the form owner can decrypt and read your data.
+              {t("publicForm.submittedDesc")}
             </p>
           </CardContent>
         </Card>
@@ -147,10 +145,13 @@ export default function PublicFormPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        {/* Security Badge */}
-        <div className="flex items-center justify-center gap-2 mb-6 text-sm text-emerald-600">
-          <Lock className="h-4 w-4" />
-          <span>End-to-end encrypted — your data is protected</span>
+        {/* Top bar with language selector */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2 text-sm text-emerald-600">
+            <Lock className="h-4 w-4" />
+            <span>{t("publicForm.e2eBadge")}</span>
+          </div>
+          <LanguageSelector />
         </div>
 
         <Card>
@@ -174,7 +175,7 @@ export default function PublicFormPage() {
               {form.fields.map((field) => (
                 <div key={field.id} className="space-y-2">
                   <Label htmlFor={field.id}>
-                    {field.label || "Untitled field"}
+                    {field.label || t("publicForm.untitledField")}
                     {field.required && (
                       <span className="text-red-500 ml-1">*</span>
                     )}
@@ -241,7 +242,7 @@ export default function PublicFormPage() {
                       onChange={(e) => updateValue(field.id, e.target.value)}
                       required={field.required}
                     >
-                      <option value="">Select an option</option>
+                      <option value="">{t("publicForm.selectOption")}</option>
                       {(field.options || []).map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -283,12 +284,12 @@ export default function PublicFormPage() {
                 {submitting ? (
                   <span className="flex items-center gap-2">
                     <Lock className="h-4 w-4 animate-pulse" />
-                    Encrypting & submitting...
+                    {t("publicForm.encrypting")}
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <Shield className="h-4 w-4" />
-                    Submit securely
+                    {t("publicForm.submitSecurely")}
                   </span>
                 )}
               </Button>
@@ -297,7 +298,7 @@ export default function PublicFormPage() {
         </Card>
 
         <p className="text-center text-xs text-slate-400 mt-6">
-          Powered by VaultForm — Zero-Knowledge Form Security
+          {t("publicForm.poweredBy")}
         </p>
       </div>
     </div>

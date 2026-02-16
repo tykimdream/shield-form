@@ -386,7 +386,7 @@ export default function LandingPage() {
                 <span className="text-slate-400 ml-1">{t("pricing.month")}</span>
               </div>
               <ul className="mt-8 space-y-4">
-                {(t("pricing.freeItems") as unknown as string[]).map((item: string) => (
+                {t("pricing.freeItems").map((item: string) => (
                   <li key={item} className="flex items-center gap-3 text-sm text-slate-600">
                     <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0" />
                     {item}
@@ -414,7 +414,7 @@ export default function LandingPage() {
                 <span className="text-slate-400 ml-1">{t("pricing.month")}</span>
               </div>
               <ul className="mt-8 space-y-4">
-                {(t("pricing.proItems") as unknown as string[]).map((item: string) => (
+                {t("pricing.proItems").map((item: string) => (
                   <li key={item} className="flex items-center gap-3 text-sm text-slate-600">
                     <CheckCircle className="h-5 w-5 text-blue-500 shrink-0" />
                     {item}
@@ -437,7 +437,7 @@ export default function LandingPage() {
                 <span className="text-slate-400 ml-1">{t("pricing.month")}</span>
               </div>
               <ul className="mt-8 space-y-4">
-                {(t("pricing.businessItems") as unknown as string[]).map((item: string) => (
+                {t("pricing.businessItems").map((item: string) => (
                   <li key={item} className="flex items-center gap-3 text-sm text-slate-600">
                     <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0" />
                     {item}

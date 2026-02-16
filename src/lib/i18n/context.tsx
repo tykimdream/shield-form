@@ -20,7 +20,8 @@ const locales: Record<Locale, TranslationMap> = { en, ko, zh };
 interface LocaleContextType {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string) => string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  t: (key: string) => any;
 }
 
 const LocaleContext = createContext<LocaleContextType>({
@@ -45,14 +46,15 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (key: string): string => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (key: string): any => {
       const keys = key.split(".");
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let value: any = locales[locale];
       for (const k of keys) {
         value = value?.[k];
       }
-      return typeof value === "string" ? value : key;
+      return value ?? key;
     },
     [locale]
   );

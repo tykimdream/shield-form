@@ -1,0 +1,80 @@
+# ============================================
+# VaultForm - .gitignore
+# SECURITY CRITICAL: This is a public repo.
+# Never commit secrets, keys, or credentials.
+# ============================================
+
+# === Environment & Secrets ===
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+!.env.example
+
+# === Vault Security System ===
+vault/master.key
+vault/secrets.enc
+vault/*.key
+vault/*.pem
+
+# === Cryptographic Keys ===
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+
+# === Dependencies ===
+/node_modules
+/.pnp
+.pnp.js
+.pnp.cjs
+.yarn/install-state.gz
+
+# === Next.js ===
+/.next/
+/out/
+/build
+/dist
+
+# === Database ===
+prisma/*.db
+prisma/*.db-journal
+*.sqlite
+*.sqlite3
+
+# === Testing ===
+/coverage
+.nyc_output/
+
+# === IDE & OS ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Debug & Logs ===
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# === Vercel ===
+.vercel
+
+# === TypeScript ===
+*.tsbuildinfo
+next-env.d.ts
+
+# === Misc ===
+.turbo

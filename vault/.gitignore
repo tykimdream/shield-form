@@ -1,0 +1,5 @@
+# Vault - NEVER commit these files
+master.key
+secrets.enc
+*.key
+*.pem

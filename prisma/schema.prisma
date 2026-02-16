@@ -1,0 +1,54 @@
+// VaultForm — Database Schema
+// SQLite for development, PostgreSQL for production
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  passwordHash  String
+  /// User's master encryption key, encrypted with their password
+  encryptionKey String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  forms         Form[]
+}
+
+model Form {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  /// JSON array of field definitions
+  fields      String     @default("[]")
+  published   Boolean    @default(false)
+  /// RSA public key for encrypting responses (PEM format)
+  publicKey   String
+  /// RSA private key encrypted with owner's master key
+  privateKey  String
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  responses   Response[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Response {
+  id            String   @id @default(cuid())
+  /// AES-256-GCM encrypted response data (JSON string)
+  encryptedData String
+  /// Base64-encoded initialization vector
+  iv            String
+  /// Base64-encoded AES key encrypted with form's RSA public key
+  encryptedKey  String
+  formId        String
+  form          Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
